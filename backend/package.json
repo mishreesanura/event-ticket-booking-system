@@ -3,11 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "test": "vitest run"
-  },
+  "scripts": { "dev": "tsx watch src/server.ts", "build": "tsc", "test": "vitest run", "seed:admin": "tsx src/scripts/seedAdmin.ts" },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

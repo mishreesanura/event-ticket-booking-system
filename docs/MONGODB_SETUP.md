@@ -50,7 +50,7 @@ The server connects to MongoDB before opening port 5000. A successful startup pr
 
 ## 6. Collections, seed data, and indexes
 
-Collections are created when the application first writes documents. The application will add schema indexes when its models are initialized. In Atlas, open **Database → Browse Collections** and select the `eventora` database to inspect them. Seed data/admin creation scripts will be documented here when implemented; do not invent an admin account by setting a public registration role. Until the seed command exists, register a regular account through the app and use the admin provisioning path implemented by the project.
+Collections are created when the application first writes documents. The application will add schema indexes when its models are initialized. In Atlas, open **Database → Browse Collections** and select the `eventora` database to inspect them. To provision an administrator, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` to your local `backend/.env`, then run `npm run seed:admin -w backend`. The public registration endpoint always creates a normal user.
 
 ## 7. Deployment configuration
 
