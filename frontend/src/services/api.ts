@@ -1,5 +1,6 @@
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
 export type EventItem = { _id: string; name: string; venue: string; category: string; eventDateTime: string; ticketPrice: number; seatsAvailable: number; city?: string };
+export type SessionUser = { id: string; name: string; email: string; role: 'USER' | 'ADMIN' };
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
   const body = await response.json();
@@ -12,3 +13,5 @@ export const getEvents = (token: string, q = '') => request<{ events: EventItem[
 export const bookTickets = (token: string, eventId: string, tickets: number) => request('/events/' + eventId + '/book', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tickets }) });
 export const getBookings = (token: string) => request('/bookings/me', { headers: { Authorization: `Bearer ${token}` } });
 export const cancelBooking = (token: string, bookingId: string) => request('/bookings/' + bookingId + '/cancel', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+export const getMe = (token: string) => request<{ user: SessionUser }>('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+export const createEvent = (token: string, event: Record<string, unknown>) => request('/events', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(event) });
