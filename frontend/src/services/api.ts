@@ -1,0 +1,14 @@
+const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
+export type EventItem = { _id: string; name: string; venue: string; category: string; eventDateTime: string; ticketPrice: number; seatsAvailable: number; city?: string };
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error ?? 'Request failed');
+  return body;
+}
+export const register = (input: { name: string; email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/register', { method: 'POST', body: JSON.stringify(input) });
+export const login = (input: { email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/login', { method: 'POST', body: JSON.stringify(input) });
+export const getEvents = (token: string, q = '') => request<{ events: EventItem[] }>(`/events${q ? `/search?q=${encodeURIComponent(q)}` : ''}`, { headers: { Authorization: `Bearer ${token}` } });
+export const bookTickets = (token: string, eventId: string, tickets: number) => request('/events/' + eventId + '/book', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tickets }) });
+export const getBookings = (token: string) => request('/bookings/me', { headers: { Authorization: `Bearer ${token}` } });
+export const cancelBooking = (token: string, bookingId: string) => request('/bookings/' + bookingId + '/cancel', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
