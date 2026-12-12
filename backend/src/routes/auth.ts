@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import bcrypt from 'bcryptjs';
+import jwt, { type SignOptions } from 'jsonwebtoken';
+import { z } from 'zod';
+import { User } from '../models/User.js';
+export const authRouter = Router();
+const credentials = z.object({ name: z.string().min(2).optional(), email: z.string().email(), password: z.string().min(8) });
+const issueToken = (id: string, role: 'USER' | 'ADMIN') => jwt.sign({ id, role }, process.env.JWT_SECRET!, { expiresIn: (process.env.JWT_EXPIRES_IN ?? '1d') as SignOptions['expiresIn'] });
+authRouter.post('/register', async (req, res, next) => { try { const parsed = credentials.extend({ name: z.string().min(2) }).parse(req.body); const email = parsed.email.toLowerCase(); if (await User.exists({ email })) return res.status(409).json({ error: 'An account with that email already exists' }); const user = await User.create({ name: parsed.name, email, passwordHash: await bcrypt.hash(parsed.password, 12) }); return res.status(201).json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, token: issueToken(user.id, user.role) }); } catch (error) { next(error); } });
+authRouter.post('/login', async (req, res, next) => { try { const parsed = credentials.omit({ name: true }).parse(req.body); const user = await User.findOne({ email: parsed.email.toLowerCase() }).select('+passwordHash'); if (!user || !(await bcrypt.compare(parsed.password, user.passwordHash))) return res.status(401).json({ error: 'Invalid email or password' }); return res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, token: issueToken(user.id, user.role) }); } catch (error) { next(error); } });

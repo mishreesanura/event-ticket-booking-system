@@ -1,0 +1,4 @@
+import { Schema, model } from 'mongoose';
+const eventSchema = new Schema({ eventCode: { type: String, required: true, unique: true, uppercase: true, trim: true }, name: { type: String, required: true, trim: true }, venue: { type: String, required: true, trim: true }, category: { type: String, required: true, trim: true }, eventDateTime: { type: Date, required: true }, ticketPrice: { type: Number, required: true, min: 0 }, seatsAvailable: { type: Number, required: true, min: 0, default: 0 }, totalSeats: { type: Number, required: true, min: 0, default: 0 }, description: { type: String, trim: true, default: '' }, city: { type: String, trim: true, default: '' }, isArchived: { type: Boolean, default: false } }, { timestamps: true });
+eventSchema.index({ eventDateTime: 1, category: 1 });
+export const Event = model('Event', eventSchema);
