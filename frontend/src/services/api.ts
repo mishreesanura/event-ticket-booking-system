@@ -9,7 +9,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 export const register = (input: { name: string; email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/register', { method: 'POST', body: JSON.stringify(input) });
 export const login = (input: { email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/login', { method: 'POST', body: JSON.stringify(input) });
-export const getEvents = (token: string, q = '') => request<{ events: EventItem[] }>(`/events${q ? `/search?q=${encodeURIComponent(q)}` : ''}`, { headers: { Authorization: `Bearer ${token}` } });
+export const getEvents = (token: string, q = '') => request<{ events: EventItem[] }>(`/events${q ? `?q=${encodeURIComponent(q)}` : ''}`, { headers: { Authorization: `Bearer ${token}` } });
+export const searchEvents = (token: string, filters: Record<string, string>) => { const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)); return request<{ events: EventItem[] }>(`/events?${params}`, { headers: { Authorization: `Bearer ${token}` } }); };
 export const bookTickets = (token: string, eventId: string, tickets: number) => request('/events/' + eventId + '/book', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tickets }) });
 export const getBookings = (token: string) => request('/bookings/me', { headers: { Authorization: `Bearer ${token}` } });
 export const cancelBooking = (token: string, bookingId: string) => request('/bookings/' + bookingId + '/cancel', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
