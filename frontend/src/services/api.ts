@@ -16,3 +16,6 @@ export const getBookings = (token: string) => request('/bookings/me', { headers:
 export const cancelBooking = (token: string, bookingId: string) => request('/bookings/' + bookingId + '/cancel', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
 export const getMe = (token: string) => request<{ user: SessionUser }>('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
 export const createEvent = (token: string, event: Record<string, unknown>) => request('/events', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(event) });
+export const updateEvent = (token: string, id: string, event: Record<string, unknown>) => request('/events/' + id, { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(event) });
+export const archiveEvent = (token: string, id: string) => request('/events/' + id, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+export const addSeats = (token: string, id: string, seats: number) => request('/events/' + id + '/add-seats', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ seats }) });
