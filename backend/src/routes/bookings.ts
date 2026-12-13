@@ -6,8 +6,6 @@ import { Event } from '../models/Event.js';
 import { requireAuth } from '../middleware/auth.js';
 
 export const bookingRouter = Router();
-const reference = () => `EVT-${randomBytes(5).toString('hex').toUpperCase()}`;
-
 bookingRouter.get('/me', requireAuth, async (req, res, next) => {
   try {
     const userId = (req as typeof req & { user: { id: string } }).user.id;
