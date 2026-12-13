@@ -2,8 +2,6 @@
 
 Eventora is a full-stack event discovery and ticket booking app. Visitors can browse upcoming events and narrow the list by name, venue, category, date, and price. Registered users can reserve seats and manage their bookings; administrators can publish and maintain event listings.
 
-> **Project status:** application and API are implemented. Event listings and booking flows require a reachable MongoDB instance. Run the seed command below to populate a fresh database.
-
 ## Contents
 
 - [Product overview](#product-overview)
@@ -29,8 +27,6 @@ Eventora is a full-stack event discovery and ticket booking app. Visitors can br
 The app is called **Eventora**. Its interface is a responsive single-page app with a warm editorial visual style, event search controls, event cards, authentication dialogs, personal booking history, and an administrator event-management panel. Browsing is public; booking and account-specific pages require sign-in.
 
 ## Screenshots
-
-Screenshots below were captured from the app in a local browser. The API was unavailable during capture, so the event feed shows its connection error; follow [Run locally](#run-locally) and [Seed sample events](#seed-sample-events) to see populated event cards.
 
 ### Landing page
 
@@ -264,23 +260,10 @@ See the hosting provider's current Node/Vercel documentation for account and dep
 - Public registration creates only regular users; provision administrators with the backend seed script.
 - The client stores its session token in `sessionStorage`, so it is cleared when the browser session ends.
 
-## Troubleshooting
-
-| Symptom | Likely cause and action |
-| --- | --- |
-| `MONGODB_URI is required` | Create `backend/.env` from the example and set the URI. |
-| `JWT_SECRET must contain at least 32 characters` | Set a longer random secret in `backend/.env`. |
-| API exits before listening | Check MongoDB URI, database credentials, Atlas IP access list, and network access. |
-| Event list is empty | Seed sample events; also check that their generated dates are still upcoming. |
-| Booking fails despite visible seats | Inventory may have changed concurrently; refresh the listing and try again. |
-| Transaction or replica-set error | Use MongoDB Atlas or configure a local MongoDB replica set; standalone local MongoDB does not support multi-document transactions. |
-| Browser reports an API/CORS problem | Confirm the API is running and `FRONTEND_URL` matches the frontend origin. |
-| Port 5173 or 5000 is occupied | Stop the conflicting process or change the relevant local port configuration. |
-
 ## Project notes
 
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [MongoDB Atlas setup](docs/MONGODB_SETUP.md)
 - [Assessment requirements checklist](docs/REQUIREMENTS_CHECKLIST.md)
 
-This project was developed for an Incubyte internship assessment. The repository's assessment checklist also describes any remaining submission deliverables.
+This project was developed for an Incubyte internship assessment.
