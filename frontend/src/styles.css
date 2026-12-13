@@ -21,6 +21,7 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.58}
 .event-tag{display:inline-flex;align-items:center;width:max-content;padding:5px 9px;border-radius:2px;background:#669bbc22;color:#24526a;text-transform:uppercase;font-size:9px;font-weight:700;letter-spacing:.7px}
 .event-card h3,.booking-row h3{font-size:18px;line-height:1.3;margin:13px 0 10px}
 .event-card p,.booking-row p{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;margin:0 0 8px}
+.event-card p.event-description{display:block;line-height:1.65;margin-top:4px;min-height:36px}
 .event-card>div{display:flex;align-items:center;gap:10px;width:100%;margin-top:auto;padding-top:18px}
 .event-card>div strong{font-size:18px;margin-right:auto}
 .card-book{border:0;border-radius:3px;background:var(--blue);color:white;padding:9px 12px;font-size:10px;font-weight:700}
@@ -38,11 +39,18 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.58}
 .admin-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .admin-form h3,.admin-list h3{grid-column:1/-1;margin:0 0 5px;font-size:17px}
 .admin-form input,.auth-input input{width:100%;min-width:0;border:1px solid #00304925;border-radius:3px;background:#fffdf8;padding:11px 12px;color:var(--blue);font-size:12px}
+.admin-form textarea,.admin-edit-form textarea{grid-column:1/-1;width:100%;resize:vertical;border:1px solid #00304925;border-radius:3px;background:#fffdf8;padding:11px 12px;color:var(--blue);font:inherit;font-size:12px}
 .admin-form .button{grid-column:1/-1;justify-content:center;border:0}
 .admin-form small{grid-column:1/-1;color:var(--muted)}
 .admin-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #00304916;font-size:11px}
 .admin-list article div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .admin-list article button{border:1px solid #00304925;background:transparent;border-radius:3px;color:var(--blue);padding:6px 8px;font-size:10px}
+.admin-empty{margin:16px 0 0;color:var(--muted);font-size:12px}
+.admin-edit-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;padding-top:16px;border-top:1px solid #00304920}
+.admin-edit-form h4{grid-column:1/-1;margin:0 0 4px;font-size:14px}
+.admin-edit-form input{width:100%;min-width:0;border:1px solid #00304925;border-radius:3px;background:#fffdf8;padding:10px;color:var(--blue);font:inherit;font-size:12px}
+.admin-edit-actions{grid-column:1/-1;display:flex;gap:8px}
+.admin-cancel{border:1px solid #00304925;border-radius:3px;background:transparent;color:var(--blue);padding:9px 12px;font-size:10px}
 .modal-backdrop{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:20px;background:#001e2bcc;backdrop-filter:blur(5px)}
 .auth-card{position:relative;width:min(100%,430px);display:grid;gap:14px;padding:38px;background:var(--cream);border:1px solid #00304920;box-shadow:0 24px 80px #001e2b55}
 .auth-card h2{margin:0 0 4px;font-size:34px;letter-spacing:-1.2px}
@@ -55,4 +63,4 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.58}
 .auth-switch button{border:0;background:transparent;color:var(--red);padding:3px 4px;font-weight:700}
 .search-panel button:hover{filter:brightness(1.15)}
 @media(max-width:850px){.price-filters{flex-wrap:wrap}.admin-panel{grid-template-columns:1fr}.nav-greeting{max-width:120px}}
-@media(max-width:650px){.nav-actions{gap:10px}.nav-actions>.login:not(.nav-account-action){display:none}.nav-actions>.nav-account-action{display:inline-flex}.nav-greeting{max-width:110px;font-size:10px}.nav-account-action{font-size:11px}.feed-locked{align-items:flex-start;flex-direction:column;padding:22px}.feed-heading{align-items:flex-start;flex-direction:column;gap:10px}.feed-message{max-width:none;text-align:left}.booking-row{align-items:flex-start;flex-direction:column}.booking-meta{align-items:flex-start}.price-filters{align-items:flex-start;flex-direction:column}.price-filters label{width:100%;justify-content:space-between}.price-filters input{max-width:58%}.auth-card{padding:32px 24px}.admin-form{grid-template-columns:1fr}.admin-form h3,.admin-form .button,.admin-form small{grid-column:1}.admin-list article{align-items:flex-start;flex-direction:column}.admin-list article div{justify-content:flex-start}}
+@media(max-width:650px){.nav-actions{gap:10px}.nav-actions>.login:not(.nav-account-action){display:none}.nav-actions>.nav-account-action{display:inline-flex}.nav-greeting{max-width:110px;font-size:10px}.nav-account-action{font-size:11px}.feed-locked{align-items:flex-start;flex-direction:column;padding:22px}.feed-heading{align-items:flex-start;flex-direction:column;gap:10px}.feed-message{max-width:none;text-align:left}.booking-row{align-items:flex-start;flex-direction:column}.booking-meta{align-items:flex-start}.price-filters{align-items:flex-start;flex-direction:column}.price-filters label{width:100%;justify-content:space-between}.price-filters input{max-width:58%}.auth-card{padding:32px 24px}.admin-form{grid-template-columns:1fr}.admin-form h3,.admin-form .button,.admin-form small,.admin-form textarea{grid-column:1}.admin-list article{align-items:flex-start;flex-direction:column}.admin-list article div{justify-content:flex-start}.admin-edit-form{grid-template-columns:1fr}.admin-edit-form h4,.admin-edit-form textarea,.admin-edit-actions{grid-column:1}}

@@ -1,20 +1,31 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, MapPin } from 'lucide-react';
-import { bookTickets, getEvents, searchEvents, type EventItem } from '../services/api';
+import { bookTickets, searchEvents, type EventItem } from '../services/api';
 
-export function EventFeed({ token, filters = {}, onLogin }: { token: string; filters?: Record<string, string>; onLogin: () => void }) {
-  const [events, setEvents] = useState<EventItem[]>([]); const [message, setMessage] = useState(''); const [loading, setLoading] = useState(false); const [quantities, setQuantities] = useState<Record<string, number>>({});
+export function EventFeed({ token, filters = {}, refreshKey, onLogin, onBookingChanged }: { token: string; filters?: Record<string, string>; refreshKey: number; onLogin: () => void; onBookingChanged: () => void }) {
+  const [events, setEvents] = useState<EventItem[]>([]); const [message, setMessage] = useState(''); const [loadError, setLoadError] = useState(''); const [loading, setLoading] = useState(false); const [bookingEventId, setBookingEventId] = useState<string | null>(null); const [quantities, setQuantities] = useState<Record<string, number>>({});
   useEffect(() => {
-    if (!token) { setEvents([]); return; }
     let active = true;
     setLoading(true);
+    setLoadError('');
     searchEvents(token, filters)
       .then((result) => { if (active) setEvents(result.events); })
-      .catch((error) => { if (active) { setEvents([]); setMessage(error instanceof Error ? error.message : 'Could not load events.'); } })
+      .catch((error) => { if (active) { setEvents([]); setLoadError(error instanceof Error ? error.message : 'Could not load events.'); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [token, JSON.stringify(filters)]);
-  const book = async (event: EventItem) => { if (!token) { setMessage('Log in to reserve a seat.'); return; } try { const count = quantities[event._id] ?? 1; await bookTickets(token, event._id, count); setMessage(`${count} ticket(s) booked for ${event.name}.`); setEvents((await searchEvents(token, filters)).events); } catch (error) { setMessage(error instanceof Error ? error.message : 'Booking failed'); } };
-  if (!token) return <section className="feed feed-locked"><div><span className="eyebrow">YOUR NEXT NIGHT OUT</span><h2>Events worth <em>showing up for.</em></h2><p>Log in to browse the calendar, find your seat and keep all your plans in one place.</p></div><button className="button" onClick={onLogin}>Log in to explore <span>↗</span></button></section>;
-  return <section className="feed"><div className="feed-heading"><div><span className="eyebrow">LIVE FROM THE CALENDAR</span><h2>What's happening <em>next.</em></h2></div>{message && <span className="feed-message" role="status">{message}</span>}</div><div className="event-grid">{loading ? <div className="feed-empty">Finding events for you…</div> : events.length ? events.map((event) => <article className="event-card" key={event._id}><span className="event-tag">{event.category}</span><h3>{event.name}</h3><p><MapPin size={12}/> {event.venue}</p><p><CalendarDays size={12}/> {new Date(event.eventDateTime).toLocaleDateString()}</p><div><strong>₹{event.ticketPrice}</strong><input className="ticket-quantity" aria-label={`Tickets for ${event.name}`} type="number" min="1" max={event.seatsAvailable} value={quantities[event._id] ?? 1} onChange={(e)=>setQuantities({...quantities,[event._id]:Math.max(1,Math.min(event.seatsAvailable,Number(e.target.value)||1))})}/><button className="card-book" disabled={!event.seatsAvailable} onClick={() => { if (window.confirm(`Book ${quantities[event._id]??1} ticket(s) for ${event.name} for ₹${event.ticketPrice*(quantities[event._id]??1)}?`)) void book(event); }}>{event.seatsAvailable ? `Book · ${event.seatsAvailable} left` : 'Sold out'}</button></div></article>) : <div className="feed-empty">No upcoming events match these filters. Try adjusting your search.</div>}</div></section>;
+  }, [token, JSON.stringify(filters), refreshKey]);
+  const book = async (event: EventItem) => {
+    if (!token) { onLogin(); return; }
+    if (bookingEventId) return;
+    setBookingEventId(event._id);
+    try {
+      const count = quantities[event._id] ?? 1;
+      await bookTickets(token, event._id, count);
+      setMessage(`${count} ticket(s) booked for ${event.name}.`);
+      setEvents((await searchEvents(token, filters)).events);
+      onBookingChanged();
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Booking failed'); }
+    finally { setBookingEventId(null); }
+  };
+  return <section className="feed" aria-labelledby="events-heading"><div className="feed-heading"><div><span className="eyebrow">LIVE FROM THE CALENDAR</span><h2 id="events-heading">What's happening <em>next.</em></h2></div>{(message || loadError) && <span className="feed-message" role="status">{message || loadError}</span>}</div><div className="event-grid">{loading ? <div className="feed-empty">Finding events for you…</div> : events.length ? events.map((event) => <article className="event-card" key={event._id}><span className="event-tag">{event.category}</span><h3>{event.name}</h3><p><MapPin size={12}/> {event.venue}{event.city ? ` · ${event.city}` : ''}</p><p><CalendarDays size={12}/> {new Date(event.eventDateTime).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>{event.description && <p className="event-description">{event.description}</p>}<div><strong>₹{event.ticketPrice}</strong><input className="ticket-quantity" aria-label={`Tickets for ${event.name}`} type="number" min="1" max={event.seatsAvailable} value={quantities[event._id] ?? 1} disabled={bookingEventId === event._id} onChange={(e)=>setQuantities({...quantities,[event._id]:Math.max(1,Math.min(event.seatsAvailable,Number(e.target.value)||1))})}/><button className="card-book" disabled={!event.seatsAvailable || bookingEventId === event._id} onClick={() => { if (!token || window.confirm(`Book ${quantities[event._id]??1} ticket(s) for ${event.name} for ₹${event.ticketPrice*(quantities[event._id]??1)}?`)) void book(event); }}>{bookingEventId === event._id ? 'Booking…' : !event.seatsAvailable ? 'Sold out' : token ? `Book · ${event.seatsAvailable} left` : 'Log in to book'}</button></div></article>) : <div className="feed-empty">{loadError ? 'Events could not be loaded. Try searching again.' : 'No upcoming events match these filters. Try adjusting your search.'}</div>}</div></section>;
 }

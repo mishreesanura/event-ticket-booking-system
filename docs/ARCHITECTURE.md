@@ -1,6 +1,6 @@
 # Eventora architecture
 
-The React/Vite frontend stores the short-lived JWT in session storage and calls the Express REST API through `VITE_API_BASE_URL`. The backend validates input with Zod, authenticates JWTs, applies role checks, and persists User, Event, and Booking documents through Mongoose.
+The React/Vite frontend stores the short-lived JWT in session storage and calls the Express REST API through `VITE_API_BASE_URL`. Public event discovery works without a session; booking history, ticket booking, and admin actions require JWTs. The backend validates input with Zod, applies role checks, and persists User, Event, and Booking documents through Mongoose.
 
 ```mermaid
 flowchart LR

@@ -23,3 +23,7 @@ I used ChatGPT/Codex as an AI development assistant during this assessment to in
 ## Demo events
 
 After setting `backend/.env`, load the realistic sample events with `npm run seed:events -w backend`. The seed is safe to rerun: it inserts missing event codes and preserves existing events and their inventory. Dates are generated relative to the day the script runs.
+
+## Admin access
+
+Public event browsing does not require an account. Sign in or create a regular account to book tickets. To enable the event management panel, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` to `backend/.env` (`ADMIN_PASSWORD` must be at least 12 characters), then run `npm run seed:admin -w backend`. The command provisions that administrator; public registration never grants admin privileges.

@@ -18,7 +18,8 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [token, setToken] = useState(() => sessionStorage.getItem('eventora_token') ?? '');
-  const [refresh, setRefresh] = useState(0);
+  const [eventsVersion, setEventsVersion] = useState(0);
+  const [bookingsVersion, setBookingsVersion] = useState(0);
   const [draftFilters, setDraftFilters] = useState<EventFilters>(emptyFilters);
   const [appliedFilters, setAppliedFilters] = useState<EventFilters>(emptyFilters);
 
@@ -59,7 +60,8 @@ export default function App() {
       setAuthMode(null);
       setName('');
       setPassword('');
-      setRefresh((value) => value + 1);
+      setEventsVersion((value) => value + 1);
+      setBookingsVersion((value) => value + 1);
     } catch (authError) {
       setError(authError instanceof Error ? authError.message : 'Unable to continue. Please try again.');
     } finally {
@@ -71,7 +73,8 @@ export default function App() {
     sessionStorage.removeItem('eventora_token');
     setToken('');
     setUser(null);
-    setRefresh((value) => value + 1);
+    setEventsVersion((value) => value + 1);
+    setBookingsVersion((value) => value + 1);
   };
 
   const updateFilter = (key: keyof EventFilters, value: string) => {
@@ -102,22 +105,24 @@ export default function App() {
 
     <section className="search-wrap" id="discover">
       <div className="search-intro"><span>THE GOOD STUFF</span><h2>Find your thing.</h2></div>
-      <form className="search-panel" onSubmit={search}>
-        <label className="search-field"><Search /><span><small>Name or venue</small><input value={draftFilters.q} onChange={(event) => updateFilter('q', event.target.value)} placeholder="Concerts, comedy..." /></span></label>
-        <label className="search-field"><MapPin /><span><small>Category</small><input value={draftFilters.category} onChange={(event) => updateFilter('category', event.target.value)} placeholder="Music, theatre..." /></span></label>
-        <label className="search-field"><CalendarDays /><span><small>From date</small><input aria-label="From date" type="date" value={draftFilters.from} onChange={(event) => updateFilter('from', event.target.value)} /></span></label>
-        <button aria-label="Search events" className="search-submit" type="submit"><Search /></button>
+      <form className="search-form" onSubmit={search}>
+        <div className="search-panel">
+          <label className="search-field"><Search /><span><small>Name or venue</small><input value={draftFilters.q} onChange={(event) => updateFilter('q', event.target.value)} placeholder="Concerts, comedy..." /></span></label>
+          <label className="search-field"><MapPin /><span><small>Category</small><input value={draftFilters.category} onChange={(event) => updateFilter('category', event.target.value)} placeholder="Music, theatre..." /></span></label>
+          <label className="search-field"><CalendarDays /><span><small>From date</small><input aria-label="From date" type="date" value={draftFilters.from} onChange={(event) => updateFilter('from', event.target.value)} /></span></label>
+          <button aria-label="Search events" className="search-submit" type="submit"><Search /></button>
+        </div>
+        <div className="price-filters"><label>To date <input type="date" value={draftFilters.to} onChange={(event) => updateFilter('to', event.target.value)} /></label><label>Minimum price <input type="number" min="0" value={draftFilters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} /></label><label>Maximum price <input type="number" min="0" value={draftFilters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} /></label></div>
       </form>
-      <div className="price-filters"><label>To date <input type="date" value={draftFilters.to} onChange={(event) => updateFilter('to', event.target.value)} /></label><label>Minimum price <input type="number" min="0" value={draftFilters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} /></label><label>Maximum price <input type="number" min="0" value={draftFilters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} /></label></div>
     </section>
 
-    {user?.role === 'ADMIN' && <AdminEvents token={token} onCreated={() => setRefresh((value) => value + 1)} />}
-    <EventFeed key={refresh} token={token} filters={appliedFilters} onLogin={() => openAuth('login')} />
-    <MyBookings token={token} />
+    {user?.role === 'ADMIN' && <AdminEvents token={token} onCreated={() => setEventsVersion((value) => value + 1)} />}
+    <EventFeed token={token} filters={appliedFilters} refreshKey={eventsVersion} onLogin={() => openAuth('login')} onBookingChanged={() => setBookingsVersion((value) => value + 1)} />
+    <MyBookings token={token} refreshKey={bookingsVersion} onBookingChanged={() => { setEventsVersion((value) => value + 1); setBookingsVersion((value) => value + 1); }} />
     <footer id="how"><a className="brand" href="#top"><span className="brand-mark"><Ticket size={17} /></span> eventora</a><span>Go where the good stuff happens.</span><span>© 2026 Eventora</span></footer>
 
     {authMode && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthMode(null); }}>
-      <form className="auth-card" onSubmit={submitAuth} aria-labelledby="auth-title">
+      <form className="auth-card" role="dialog" aria-modal="true" onSubmit={submitAuth} aria-labelledby="auth-title">
         <button type="button" className="modal-close" aria-label="Close dialog" onClick={() => setAuthMode(null)}>×</button>
         <span className="eyebrow">WELCOME TO EVENTORA</span>
         <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : 'Make it official.'}</h2>

@@ -15,8 +15,10 @@ bookingRouter.get('/me', requireAuth, async (req, res, next) => {
 });
 
 bookingRouter.post('/:id/cancel', requireAuth, async (req, res, next) => {
-  const session = await mongoose.startSession();
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid booking id' });
+  let session: mongoose.ClientSession | undefined;
   try {
+    session = await mongoose.startSession();
     const userId = (req as typeof req & { user: { id: string } }).user.id;
     let cancelled;
     await session.withTransaction(async () => {
@@ -27,5 +29,5 @@ bookingRouter.post('/:id/cancel', requireAuth, async (req, res, next) => {
       cancelled = booking;
     });
     res.json({ booking: cancelled });
-  } catch (error) { next(error); } finally { await session.endSession(); }
+  } catch (error) { next(error); } finally { await session?.endSession(); }
 });
