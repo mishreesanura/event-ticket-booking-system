@@ -15,3 +15,7 @@ Eventora is a full-stack event discovery and ticket booking application. This re
 4. Frontend: http://localhost:5173. API: http://localhost:5000/api.
 
 More project notes are in [`docs/`](docs/).
+
+## Demo events
+
+After setting `backend/.env`, load the realistic sample events with `npm run seed:events -w backend`. The seed is safe to rerun: it inserts missing event codes and preserves existing events and their inventory. Dates are generated relative to the day the script runs.
