@@ -16,6 +16,10 @@ Eventora is a full-stack event discovery and ticket booking application. This re
 
 More project notes are in [`docs/`](docs/).
 
+## My AI Usage
+
+I used ChatGPT/Codex as an AI development assistant during this assessment to inspect the brief, scaffold the workspaces, draft MongoDB and deployment documentation, implement API and UI features, and troubleshoot TypeScript and Vercel issues. I remained responsible for product decisions, local credentials, and reviewing the generated changes. The assistant reduced repetitive implementation and debugging work, while database and deployment verification still require manual checks. The complete unedited conversation history must be submitted under `prompts/` according to the assessment instructions.
+
 ## Demo events
 
 After setting `backend/.env`, load the realistic sample events with `npm run seed:events -w backend`. The seed is safe to rerun: it inserts missing event codes and preserves existing events and their inventory. Dates are generated relative to the day the script runs.
