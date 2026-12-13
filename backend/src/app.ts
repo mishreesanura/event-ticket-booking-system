@@ -22,3 +22,5 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   if (status) return res.status(status).json({ error: error instanceof Error ? error.message : 'Request failed' });
   console.error(error); return res.status(500).json({ error: 'Internal server error' });
 });
+
+export default app;
