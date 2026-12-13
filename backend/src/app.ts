@@ -1,11 +1,13 @@
 import express from 'express';
+import type { RequestHandler } from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import helmetModule from 'helmet';
 import { authRouter } from './routes/auth.js';
 import { eventRouter } from './routes/events.js';
 import { bookingRouter } from './routes/bookings.js';
 
 export const app = express();
+const helmet = helmetModule as unknown as () => RequestHandler;
 app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:5173' }));
 app.use(express.json({ limit: '100kb' }));
