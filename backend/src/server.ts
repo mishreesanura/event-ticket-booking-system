@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
-import { app } from './app.js';
+import { app } from './application.js';
 
 const port = Number(process.env.PORT ?? 5000);
 const uri = process.env.MONGODB_URI;
