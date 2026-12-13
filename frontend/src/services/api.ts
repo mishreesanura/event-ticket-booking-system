@@ -1,16 +1,23 @@
-const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
+const API = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api').replace(/\/+$/, '');
 export type EventItem = { _id: string; name: string; venue: string; category: string; eventDateTime: string; ticketPrice: number; seatsAvailable: number; city?: string };
 export type SessionUser = { id: string; name: string; email: string; role: 'USER' | 'ADMIN' };
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? 'Request failed');
-  return body;
+  let response: Response;
+  try {
+    response = await fetch(`${API}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
+  } catch {
+    throw new Error('Cannot reach Eventora right now. Check your connection and try again.');
+  }
+  const body = await response.json().catch(() => null) as ({ error?: string } & Record<string, unknown>) | null;
+  if (!response.ok) throw new Error(body?.error ?? `Request failed (${response.status}). Please try again.`);
+  if (!body) throw new Error('The server returned an unreadable response. Please try again.');
+  return body as T;
 }
-export const register = (input: { name: string; email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/register', { method: 'POST', body: JSON.stringify(input) });
-export const login = (input: { email: string; password: string }) => request<{ token: string; user: { name: string } }>('/auth/login', { method: 'POST', body: JSON.stringify(input) });
+export type AuthResponse = { token: string; user: SessionUser };
+export const register = (input: { name: string; email: string; password: string }) => request<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify(input) });
+export const login = (input: { email: string; password: string }) => request<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(input) });
 export const getEvents = (token: string, q = '') => request<{ events: EventItem[] }>(`/events${q ? `?q=${encodeURIComponent(q)}` : ''}`, { headers: { Authorization: `Bearer ${token}` } });
-export const searchEvents = (token: string, filters: Record<string, string>) => { const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)); return request<{ events: EventItem[] }>(`/events?${params}`, { headers: { Authorization: `Bearer ${token}` } }); };
+export const searchEvents = (token: string, filters: Record<string, string>) => { const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)); const query = params.toString(); return request<{ events: EventItem[] }>(`/events${query ? `?${query}` : ''}`, { headers: { Authorization: `Bearer ${token}` } }); };
 export const bookTickets = (token: string, eventId: string, tickets: number) => request('/events/' + eventId + '/book', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tickets }) });
 export const getBookings = (token: string) => request('/bookings/me', { headers: { Authorization: `Bearer ${token}` } });
 export const cancelBooking = (token: string, bookingId: string) => request('/bookings/' + bookingId + '/cancel', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
