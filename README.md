@@ -30,7 +30,15 @@ The app is called **Eventora**. Its interface is a responsive single-page app wi
 
 ## Screenshots
 
-The landing page was opened in a local browser during documentation work. Screenshots are not embedded in this repository yet; event cards need a live database with seeded events to show representative results. Start the app and seed events using the steps below to view the complete experience.
+Screenshots below were captured from the app in a local browser. The API was unavailable during capture, so the event feed shows its connection error; follow [Run locally](#run-locally) and [Seed sample events](#seed-sample-events) to see populated event cards.
+
+### Landing page
+
+![Eventora landing page with the ticket illustration and event discovery search](docs/images/eventora-home.png)
+
+### Search and event feed
+
+![Eventora search controls and event feed section](docs/images/eventora-discover.png)
 
 ## Features
 
